@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('company_name');
             $table->string('geo');
-            $table->string('channel');
             $table->string('description');
             $table->string('url');
             $table->foreignId('owner_id')->constrained()->onDelete('cascade')->onUpdate('cascade');
+            $table->foreignId('channel_id')->constrained()->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps();
         });
     }

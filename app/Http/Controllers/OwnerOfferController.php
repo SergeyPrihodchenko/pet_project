@@ -118,21 +118,22 @@ class OwnerOfferController extends Controller
     public function edit(Offer $offer)
     {
         $user = Auth::user();
+        $channels = Channel::all();
         
         // Админ может редактировать любой оффер
-        if (!$user->isAdmin()) {
-            // Проверяем, что оффер принадлежит текущему пользователю
-            $owner = $user->owner;
-            
-            if (!$owner || $offer->owner_id !== $owner->id) {
-                abort(403, 'У вас нет прав на редактирование этого оффера');
-            }
+        if ($user->isAdmin()) {
+            $owners = Owner::all();
+            return view('owner.offers.edit', compact('offer', 'channels', 'owners'));
         }
         
-        $channels = Channel::all();
-        $owners = Owner::all(); // Для админа
+        // Проверяем, что оффер принадлежит текущему пользователю
+        $owner = $user->owner;
         
-        return view('owner.offers.edit', compact('offer', 'channels', 'owners'));
+        if (!$owner || $offer->owner_id !== $owner->id) {
+            abort(403, 'У вас нет прав на редактирование этого оффера');
+        }
+        
+        return view('owner.offers.edit', compact('offer', 'channels'));
     }
     
     public function update(Request $request, Offer $offer)

@@ -42,10 +42,32 @@ class AdminDashboardController extends Controller
         return redirect()->back()->with('success', 'Роль пользователя обновлена');
     }
     
-    public function offers()
+    public function offers(Request $request)
     {
-        $offers = Offer::with(['owner', 'channel'])->paginate(20);
-        return view('admin.offers.index', compact('offers'));
+        $query = Offer::with(['owner', 'channel']);
+        
+        // Поиск по названию компании
+        if ($request->filled('search')) {
+            $query->where('company_name', 'like', '%' . $request->search . '%');
+        }
+        
+        // Фильтр по рекламодателю
+        if ($request->filled('owner_id')) {
+            $query->where('owner_id', $request->owner_id);
+        }
+        
+        // Фильтр по каналу
+        if ($request->filled('channel_id')) {
+            $query->where('channel_id', $request->channel_id);
+        }
+        
+        $offers = $query->latest()->paginate(20);
+        
+        // Для фильтров
+        $owners = Owner::all();
+        $channels = Channel::all();
+        
+        return view('admin.offers.index', compact('offers', 'owners', 'channels'));
     }
     
     public function channels()

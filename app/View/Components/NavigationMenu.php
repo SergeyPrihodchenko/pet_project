@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
-class Settings extends Component
+class NavigationMenu extends Component
 {
     /**
      * Create a new component instance.
@@ -21,8 +21,6 @@ class Settings extends Component
      */
     public function render(): View|Closure|string
     {
-        return view('components.dashboard', [
-            'test' => 'test',
-        ]);
+        return view('components.navigation-menu');
     }
 }

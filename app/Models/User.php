@@ -29,4 +29,32 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // Связь с рекламодателем
+    public function owner()
+    {
+        return $this->hasOne(Owner::class);
+    }
+
+        // Связь с разработчиком
+    public function developer()
+    {
+        return $this->hasOne(Developer::class);
+    }
+    
+    // Проверка ролей
+    public function isAdmin()
+    {
+        return $this->state === 'admin';
+    }
+    
+    public function isOwner()
+    {
+        return $this->state === 'owner';
+    }
+    
+    public function isDeveloper()
+    {
+        return $this->state === 'developer';
+    }
 }

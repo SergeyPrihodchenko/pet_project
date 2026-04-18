@@ -9,14 +9,17 @@ class CheckRole
 {
     public function handle(Request $request, Closure $next, $role)
     {
+        // Проверяем авторизацию
         if (!auth()->check()) {
             return redirect('/login');
         }
         
-        if ($role === 'admin' && !auth()->user()->isAdmin()) {
-            abort(403, 'Доступ только для администратора');
+        // Администратор имеет доступ ко всему
+        if (auth()->user()->isAdmin()) {
+            return $next($request);
         }
         
+        // Для не-администраторов проверяем конкретную роль
         if ($role === 'owner' && !auth()->user()->isOwner()) {
             abort(403, 'Доступ только для рекламодателей');
         }
@@ -25,6 +28,7 @@ class CheckRole
             abort(403, 'Доступ только для веб-мастеров');
         }
         
-        return $next($request);
+        // Если роль не совпадает
+        abort(403, 'У вас нет доступа к этому разделу');
     }
 }

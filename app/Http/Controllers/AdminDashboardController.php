@@ -41,4 +41,54 @@ class AdminDashboardController extends Controller
         
         return redirect()->back()->with('success', 'Роль пользователя обновлена');
     }
+    
+    public function offers()
+    {
+        $offers = Offer::with(['owner', 'channel'])->paginate(20);
+        return view('admin.offers.index', compact('offers'));
+    }
+    
+    public function channels()
+    {
+        $channels = Channel::withCount('offers')->get();
+        return view('admin.channels.index', compact('channels'));
+    }
+    
+    public function storeChannel(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:channels,name'
+        ]);
+        
+        Channel::create(['name' => $request->name]);
+        
+        return redirect()->route('admin.channels')
+            ->with('success', 'Канал успешно добавлен');
+    }
+    
+    public function updateChannel(Request $request, Channel $channel)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:channels,name,' . $channel->id
+        ]);
+        
+        $channel->update(['name' => $request->name]);
+        
+        return redirect()->route('admin.channels')
+            ->with('success', 'Канал успешно обновлен');
+    }
+    
+    public function destroyChannel(Channel $channel)
+    {
+        // Проверяем, есть ли связанные офферы
+        if ($channel->offers()->count() > 0) {
+            return redirect()->route('admin.channels')
+                ->with('error', 'Нельзя удалить канал, так как с ним связаны офферы');
+        }
+        
+        $channel->delete();
+        
+        return redirect()->route('admin.channels')
+            ->with('success', 'Канал успешно удален');
+    }
 }

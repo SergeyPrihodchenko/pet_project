@@ -1,45 +1,26 @@
 <?php
-
+// app/Models/User.php
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
-
-    // Связь с рекламодателем
-    public function owner()
-    {
-        return $this->hasOne(Owner::class);
-    }
-
-        // Связь с разработчиком
+    protected $fillable = [
+        'name', 'email', 'password', 'state'
+    ];
+    
+    protected $hidden = ['password', 'remember_token'];
+    
+    // Связи
     public function developer()
     {
         return $this->hasOne(Developer::class);
+    }
+    
+    public function owner()
+    {
+        return $this->hasOne(Owner::class);
     }
     
     // Проверка ролей
@@ -56,5 +37,21 @@ class User extends Authenticatable
     public function isDeveloper()
     {
         return $this->state === 'developer';
+    }
+    
+    // Дополнительные полезные методы
+    public function hasRole($role)
+    {
+        return $this->state === $role;
+    }
+    
+    public function getRoleDisplayName()
+    {
+        return match($this->state) {
+            'admin' => 'Администратор',
+            'owner' => 'Рекламодатель',
+            'developer' => 'Веб-мастер',
+            default => 'Пользователь'
+        };
     }
 }

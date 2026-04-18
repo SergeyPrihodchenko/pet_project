@@ -1,5 +1,5 @@
 <?php
-// app/Http/Controllers/DeveloperOfferController.php
+// app/Http/Controllers/Developer/DeveloperOfferController.php
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
@@ -8,21 +8,35 @@ use Illuminate\Http\Request;
 
 class DeveloperOfferController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('role:developer');
-    }
+    // Убираем middleware из конструктора, переносим в маршруты
+    // или используем другой синтаксис
     
-    public function index()
+    public function index(Request $request)
     {
-        // Веб-мастер видит все офферы
-        $offers = Offer::with(['owner', 'channel'])->paginate(20);
+        $query = Offer::with(['owner', 'channel']);
+        
+        // Поиск по названию компании или описанию
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('company_name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+        
+        // Фильтр по каналу
+        if ($request->filled('channel')) {
+            $query->where('channel_id', $request->channel);
+        }
+        
+        $offers = $query->latest()->paginate(12);
         
         return view('developer.offers.index', compact('offers'));
     }
     
     public function show(Offer $offer)
     {
+        $offer->load(['owner', 'channel']);
         return view('developer.offers.show', compact('offer'));
     }
 }

@@ -1,71 +1,72 @@
-<?php
+<x-guest-layout>
+    <div class="mb-6 text-center">
+        <h2 class="text-2xl font-bold text-white mb-2">Добро пожаловать!</h2>
+        <p class="text-gray-400 text-sm">Войдите в свой аккаунт</p>
+    </div>
 
-use App\Livewire\Forms\LoginForm;
-use Illuminate\Support\Facades\Session;
-use Livewire\Attributes\Layout;
-use Livewire\Volt\Component;
-
-new #[Layout('layouts.guest')] class extends Component
-{
-    public LoginForm $form;
-
-    /**
-     * Handle an incoming authentication request.
-     */
-    public function login(): void
-    {
-        $this->validate();
-
-        $this->form->authenticate();
-
-        Session::regenerate();
-
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
-    }
-}; ?>
-
-<div>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form wire:submit="login">
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
+
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
+            <x-input-label for="email" :value="__('Email')" class="text-gray-300" />
+            <x-text-input id="email" 
+                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] input-focus transition-all duration-300" 
+                type="email" 
+                name="email" 
+                :value="old('email')" 
+                required 
+                autofocus 
+                autocomplete="username" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input wire:model="form.password" id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('form.password')" class="mt-2" />
+            <x-input-label for="password" :value="__('Пароль')" class="text-gray-300" />
+            <x-text-input id="password" 
+                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] input-focus transition-all duration-300"
+                type="password"
+                name="password"
+                required 
+                autocomplete="current-password" />
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <!-- Remember Me -->
         <div class="block mt-4">
-            <label for="remember" class="inline-flex items-center">
-                <input wire:model="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+            <label for="remember_me" class="inline-flex items-center">
+                <input id="remember_me" type="checkbox" 
+                    class="rounded border-gray-600 bg-gray-700/50 text-[#FF2D20] shadow-sm focus:ring-[#FF2D20] focus:ring-2" 
+                    name="remember">
+                <span class="ms-2 text-sm text-gray-400">{{ __('Запомнить меня') }}</span>
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-between mt-6">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}" wire:navigate>
-                    {{ __('Forgot your password?') }}
+                <a class="text-sm text-[#FF6B2C] hover:text-[#FF2D20] transition-colors" href="{{ route('password.request') }}">
+                    {{ __('Забыли пароль?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <button type="submit" 
+                class="px-6 py-2.5 bg-gradient-to-r from-[#FF2D20] to-[#FF6B2C] rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-[#FF2D20]/50 transition-all duration-300 transform hover:scale-105">
+                {{ __('Войти') }}
+            </button>
+        </div>
+
+        <!-- Регистрация -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-400">
+                Нет аккаунта?
+                <a href="{{ route('register') }}" class="text-[#FF6B2C] hover:text-[#FF2D20] font-semibold transition-colors">
+                    Зарегистрироваться
+                </a>
+            </p>
         </div>
     </form>
-</div>
+</x-guest-layout>

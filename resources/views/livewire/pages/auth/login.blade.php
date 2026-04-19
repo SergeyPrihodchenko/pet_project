@@ -7,33 +7,42 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    @if($errors->any())
+        <div class="mb-4 p-3 bg-red-500/20 border border-red-500 rounded-lg">
+            <p class="text-red-400 text-sm">{{ $errors->first() }}</p>
+        </div>
+    @endif
+
+    <form wire:submit="login" class="space-y-4">
         @csrf
 
         <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('Email')" class="text-gray-300" />
             <x-text-input id="email" 
-                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] input-focus transition-all duration-300" 
+                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] transition-all duration-300" 
                 type="email" 
-                name="email" 
-                :value="old('email')" 
+                wire:model="email"
                 required 
                 autofocus 
                 autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            @error('email')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Password -->
         <div class="mt-4">
             <x-input-label for="password" :value="__('Пароль')" class="text-gray-300" />
             <x-text-input id="password" 
-                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] input-focus transition-all duration-300"
+                class="block mt-1 w-full bg-gray-700/50 border-gray-600 text-white focus:border-[#FF2D20] focus:ring-[#FF2D20] transition-all duration-300"
                 type="password"
-                name="password"
+                wire:model="password"
                 required 
                 autocomplete="current-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+            @error('password')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Remember Me -->
@@ -41,7 +50,7 @@
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox" 
                     class="rounded border-gray-600 bg-gray-700/50 text-[#FF2D20] shadow-sm focus:ring-[#FF2D20] focus:ring-2" 
-                    name="remember">
+                    wire:model="remember">
                 <span class="ms-2 text-sm text-gray-400">{{ __('Запомнить меня') }}</span>
             </label>
         </div>
